@@ -16,6 +16,11 @@ label{display:block;font-weight:650;margin:10px 0 6px}input,textarea,select{widt
 <section class="panel">
 <h2>1. Ide cerita</h2>
 <label for="idea">Ceritakan ide video Anda</label><textarea id="idea" placeholder="Contoh: Oyen dan Panda berebut stop kontak, lalu Bebek datang memberi solusi lucu..."></textarea>
+<div class="grid" style="margin-top:10px">
+<div><label for="aiKey">Gemini API Key</label><input id="aiKey" type="password" autocomplete="off" placeholder="Tempel API Key Gemini di sini"></div>
+<div><label for="aiModel">Model AI</label><select id="aiModel"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-pro">Gemini 2.5 Pro</option></select></div>
+</div>
+<div class="notice">AI akan membuat alur, dialog, aksi, kamera, audio, dan continuity secara kontekstual. API Key hanya disimpan sementara di sesi browser ini, tidak dimasukkan ke GitHub. Jangan gunakan cara ini untuk aplikasi publik multiuser tanpa backend proxy yang aman.</div>
 <div class="grid3">
 <div><label for="style">Gaya visual</label><select id="style"><option>Premium 3D animation</option><option>Realistic cinematic</option><option>Miniature diorama</option><option>Anime</option><option>Clay animation</option><option>Product commercial</option></select></div>
 <div><label for="duration">Durasi tiap adegan</label><select id="duration"><option value="8">8 detik</option><option value="10">10 detik</option><option value="15">15 detik</option><option value="30">30 detik</option></select></div>
@@ -26,7 +31,7 @@ label{display:block;font-weight:650;margin:10px 0 6px}input,textarea,select{widt
 <div><label for="language">Bahasa dialog</label><select id="language"><option>Indonesia</option><option>Tanpa dialog</option></select></div>
 </div>
 <div class="actions"><button class="primary" id="generate">✦ GENERATE OTOMATIS</button><button class="ghost" id="clear">Bersihkan</button></div>
-<div class="notice">Generator dasar ini menyusun prompt dari pola dan pilihan Anda. Untuk penalaran cerita/dialog yang benar-benar dinamis diperlukan sambungan model AI/API.</div>
+<div class="notice">Mode AI: masukkan Gemini API Key, tulis ide cerita, lalu tekan Generate. Tanpa API Key, AI tidak dapat dipanggil.</div>
 </section>
 
 <section class="panel">
@@ -89,9 +94,53 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 $('allChars').onclick=()=>{allChars().forEach(c=>c.selected=true);persistChars();renderChars()};
 $('noChars').onclick=()=>{allChars().forEach(c=>c.selected=false);persistChars();renderChars()};
 $('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newDesc').value.trim();if(!name||!description){alert('Isi nama dan deskripsi karakter.');return}custom.push({id:$('newId').value.trim()||'CHR-CUSTOM-'+Date.now(),name,description,personality:$('newPersonality').value,voice:$('newVoice').value,selected:true,builtIn:false,version:1});persistChars();renderChars();['newName','newId','newDesc','newPersonality','newVoice'].forEach(id=>$(id).value='')};
-function splitIdea(idea,n){let bits=idea.split(/[,;.!?]+/).map(x=>x.trim()).filter(Boolean);let arr=[];for(let i=0;i<n;i++)arr.push(bits[i%Math.max(1,bits.length)]||idea);return arr}
-function makePrompt(i,n,idea,chars){let dur=$('duration').value,ratio=$('ratio').value,style=$('style').value,lang=$('language').value,beats=['establish the location and introduce the situation','show the characters reacting and beginning the main action','develop the funny or surprising moment','show the result and a clear emotional reaction','finish with a memorable visual payoff'][Math.min(i,4)];let beat=splitIdea(idea,n)[i];let characterText=chars.length?chars.map(c=>c.name+' ('+c.id+'): '+c.description+' Personality: '+c.personality+'. Voice: '+c.voice+'.').join('\n'):'No named character; keep the subjects described in the story visually consistent.';let dialogue=lang==='Tanpa dialog'?'No spoken dialogue. Use expressive acting and natural sound effects.':chars.length>=2?(i%2===0?chars[0].name+': "'+ (i===0?'Kita mulai sekarang!':'Lihat itu!')+'"\n'+chars[1].name+': "'+(i===0?'Wah, aku ikut!':'Waduh, bagaimana ini?')+'"':chars[1].name+': "Aku punya ide!"\n'+chars[0].name+': "Semoga berhasil!"'):'Use short, natural Indonesian dialogue that fits the action. Keep each line brief and clearly assign the speaker.';let continuity=i===0?'Opening scene. Establish the environment, character positions, props, wardrobe and screen direction.': 'CONTINUITY LOCK: Continue directly from the exact final frame of Scene '+i+'. Preserve identical character designs, proportions, clothing, accessories, props, location, lighting direction, time of day, and screen direction. Do not reset positions or introduce unexplained changes.';return 'SCENE '+(i+1)+'/'+n+' — '+dur+' SECONDS\n\nVISUAL STYLE: '+style+', polished high-quality animation, appealing composition, detailed materials, expressive readable faces.\nASPECT RATIO: '+ratio+'.\nSTORY IDEA: '+idea+'\nSCENE BEAT: '+beat+'. '+beats+'.\nCHARACTER DESIGN LOCK:\n'+characterText+'\nACTION: Show the beat as one clear, continuous, easy-to-follow action. Use natural body mechanics, clear eye-lines, readable gestures and stable props.\nDIALOGUE (INDONESIAN):\n'+dialogue+'\nCAMERA: cinematic medium shot to close-up as appropriate, smooth controlled movement, no random cuts, keep important action in frame.\nLIGHTING: soft motivated lighting, consistent direction, natural shadows, appealing color separation.\nAUDIO: clean character voices, subtle ambience, synchronized sound effects, dialogue clearly audible, no background music overpowering speech.\n'+continuity+'\nNEGATIVE: no character redesign, no extra limbs, no duplicate characters, no morphing, no flicker, no random text, no subtitles unless requested, no abrupt location changes.\nENDING FRAME: End on a stable, clearly composed frame that can be used as the visual reference for the next scene.'}
-function generate(){let idea=$('idea').value.trim();if(!idea){alert('Tulis ide cerita terlebih dahulu.');return}let chars=allChars().filter(c=>c.selected),n=+$('count').value;let scenes=Array.from({length:n},(_,i)=>makePrompt(i,n,idea,chars));current={id:Date.now(),created:new Date().toLocaleString('id-ID'),idea,style:$('style').value,duration:$('duration').value,ratio:$('ratio').value,characters:chars.map(c=>({...c})),scenes};renderResult()}
+
+function makePrompt(i,n,idea,chars,story){
+ const dur=$('duration').value,ratio=$('ratio').value,style=$('style').value;
+ const selected=chars.length?chars.map(c=>c.name+' ['+c.id+']: '+c.description+' Personality: '+(c.personality||'')+'. Voice: '+(c.voice||'')+'.').join('\\n'):'AI-defined characters based on the story idea. Assign stable names and IDs, and describe each character precisely.';
+ const s=story.scenes[i];
+ const dialogue=(s.dialogue||[]).map(d=>d.speaker+': "'+d.line+'"').join('\\n')||'No spoken dialogue; communicate through expressive acting.';
+ const continuity=i===0?'OPENING CONTINUITY: Establish the location, exact character positions, screen direction, wardrobe, props, lighting direction and time of day.':'CONTINUITY LOCK: Continue directly from the exact final state of Scene '+i+'. The previous ending state is: '+(story.scenes[i-1].ending_frame||'Preserve all character and prop positions from the previous scene.')+'. Do not reset positions, change wardrobe, move props without showing the movement, reverse screen direction, or jump location.';
+ return 'SCENE '+(i+1)+'/'+n+' — '+dur+' SECONDS\\n\\nVISUAL STYLE: '+style+', polished high-quality animation, detailed materials, expressive readable faces, cinematic composition.\\nASPECT RATIO: '+ratio+'.\\nSTORY PREMISE: '+(story.premise||idea)+'\\nSCENE PURPOSE: '+(s.title||'Scene '+(i+1))+'\\nSCENE BEAT: '+(s.beat||'')+'\\nCHARACTER DESIGN LOCK:\\n'+selected+'\\nACTION: '+(s.action||'')+'\\nDIALOGUE (INDONESIAN):\\n'+dialogue+'\\nCAMERA: '+(s.camera||'Smooth controlled cinematic camera movement; keep the main action visible.')+'\\nLIGHTING: '+(s.lighting||'Consistent soft motivated lighting, natural shadows.')+'\\nAUDIO: '+(s.audio||'Clear Indonesian character voices, synchronized sound effects, subtle ambience; dialogue must remain audible.')+'\\n'+continuity+'\\nENDING FRAME: '+(s.ending_frame||'End on a stable, clearly composed frame that can be used as the exact visual reference for the next scene.')+'\\nNEGATIVE: no character redesign, no extra limbs, no duplicate characters, no morphing, no flicker, no disappearing or duplicated props, no random text, no subtitles unless requested, no abrupt location changes.';
+}
+async function generate(){
+ const idea=$('idea').value.trim(),apiKey=$('aiKey').value.trim(),model=$('aiModel').value;
+ if(!idea){alert('Tulis ide cerita terlebih dahulu.');return}
+ if(!apiKey){alert('Masukkan Gemini API Key terlebih dahulu. Buat API Key melalui Google AI Studio.');$('aiKey').focus();return}
+ const chars=allChars().filter(c=>c.selected),n=+$('count').value,lang=$('language').value;
+ const btn=$('generate');btn.disabled=true;btn.textContent='AI SEDANG MENYUSUN CERITA…';
+ try{
+  const characterInfo=chars.length?chars.map(c=>({id:c.id,name:c.name,visual_description:c.description,personality:c.personality,voice:c.voice})): [];
+  const requestText = [
+   'You are a professional AI film director and prompt engineer for text-to-video models such as Google Flow.',
+   'Turn the user idea into a coherent short film divided into exactly '+n+' scenes, each exactly '+$('duration').value+' seconds.',
+   'Return ONLY valid JSON with this shape: {"premise":"...","character_bible":[{"id":"...","name":"...","visual_description":"...","personality":"...","voice":"..."}],"scenes":[{"title":"...","beat":"...","action":"...","dialogue":[{"speaker":"...","line":"..."}],"camera":"...","lighting":"...","audio":"...","ending_frame":"..."}]}.',
+   'CRITICAL STORY RULES: Do not repeat the same story idea as every scene beat. Each scene must advance the plot with a distinct cause-and-effect event. Respect the requested scene count and duration. Create a beginning, development, payoff and satisfying ending. Every scene must contain specific visible actions, not generic filler.',
+   'DIALOGUE: Write natural, short Indonesian dialogue (unless no-dialogue mode is selected). Assign every line to a named speaker. Do not invent speakers who are not present. Dialogue must fit the action and fit the scene duration. Use funny, memorable lines only when appropriate.',
+   'CHARACTER CONSISTENCY: Use the supplied character bible exactly. If no characters were selected, invent a small cast and define stable IDs and precise visual descriptions in character_bible. Never change face, age, body proportions, clothing, colors, accessories or voice between scenes.',
+   'CONTINUITY: Scene 1 establishes location, time, screen direction, character positions and props. Each later scene starts exactly from the prior scene ending. Explicitly state what is carried forward. Do not teleport characters or props. Every ending_frame must describe a stable visual composition that can be used as the next scene reference. Scene 1 ending_frame must establish the opening state for Scene 2.',
+   'CAMERA/AUDIO: Describe practical camera framing and movement that can capture the entire action without random cuts. Keep lighting direction and time consistent. Dialogue must be audible and synchronized.',
+   'SAFETY/QUALITY: Family-friendly. Avoid unnecessary new characters and props. No subtitles or text overlays unless requested.',
+   'Language for technical directions: English. Spoken dialogue: Indonesian.',
+   'User video style: '+$('style').value+'. Aspect ratio: '+$('ratio').value+'. Dialog mode: '+lang+'.',
+   'Selected character library (must preserve exact identity): '+JSON.stringify(characterInfo),
+   'USER STORY IDEA: '+idea
+  ].join('\\n\\n');
+  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(apiKey),{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({contents:[{role:'user',parts:[{text:requestText}]}],generationConfig:{responseMimeType:'application/json',temperature:0.75}})
+  });
+  const payload=await response.json();
+  if(!response.ok)throw new Error(payload.error?.message||('Gemini API error '+response.status));
+  let raw=payload.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
+  raw=raw.trim().replace(/^\x60\x60\x60(?:json)?/i,'').replace(/\x60\x60\x60$/,'').trim();
+  const story=JSON.parse(raw);
+  if(!Array.isArray(story.scenes)||story.scenes.length!==n)throw new Error('AI belum menghasilkan jumlah scene yang tepat. Silakan generate ulang.');
+  current={id:Date.now(),created:new Date().toLocaleString('id-ID'),idea,style:$('style').value,duration:$('duration').value,ratio:$('ratio').value,characters:chars.map(c=>({...c})),characterBible:story.character_bible||[],premise:story.premise||idea,scenes:story.scenes.map((s,i)=>makePrompt(i,n,idea,chars,story))};
+  renderResult();
+ }catch(err){alert('Gagal membuat cerita dengan AI: '+err.message+'\\nPeriksa API Key, koneksi internet, kuota, dan model AI.')}
+ finally{btn.disabled=false;btn.textContent='✦ GENERATE OTOMATIS'}
+}
 function renderResult(){if(!current)return;$('resultPanel').classList.remove('hidden');$('sceneCount').textContent=current.scenes.length+' adegan';$('scenes').innerHTML=current.scenes.map((s,i)=>'<article class="scene"><div class="row"><h3>Adegan '+(i+1)+'</h3><button data-copy="'+i+'">Salin</button></div><pre>'+esc(s)+'</pre></article>').join('');document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(current.scenes[+b.dataset.copy]))}
 function copy(t){navigator.clipboard?.writeText(t).then(()=>alert('Prompt disalin.')).catch(()=>alert('Gagal menyalin. Silakan pilih dan salin teks.'))}
 $('generate').onclick=generate;$('clear').onclick=()=>{$('idea').value='';$('resultPanel').classList.add('hidden');current=null};
@@ -104,5 +153,6 @@ function renderHistory(){$('historyCount').textContent=history.length+' tersimpa
 $('exportHistory').onclick=()=>download(JSON.stringify({version:1,history,characters:custom},null,2),'video-prompt-studio-backup.json','application/json');
 $('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(Array.isArray(d.history))history=[...d.history,...history].slice(0,100);if(Array.isArray(d.characters))custom=[...custom,...d.characters];saveHistory();persistChars();renderChars();alert('Impor selesai.')}catch{alert('File JSON tidak valid.')}e.target.value=''};
 $('clearHistory').onclick=()=>{if(confirm('Hapus semua riwayat prompt pada perangkat ini?')){history=[];saveHistory()}};
+if(sessionStorage.getItem('vps_gemini_key'))$('aiKey').value=sessionStorage.getItem('vps_gemini_key');$('aiKey').addEventListener('input',()=>sessionStorage.setItem('vps_gemini_key',$('aiKey').value.trim()));
 renderChars();renderHistory();
 </script></body></html>
