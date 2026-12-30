@@ -174,8 +174,8 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function buildCharacterPrompt(){
  const name=$('newName').value.trim()||'Original Character';
  const fields=[['Character form',$('formType').value],['Head / face',$('headType').value],['Body',$('bodyType').value],['Facial features',$('faceDetails').value],['Clothing',$('outfitDetails').value],['Colors and patterns',$('colorDetails').value],['Accessories',$('accessoryDetails').value],['Additional visual details',$('newDesc').value],['Personality',$('newPersonality').value],['Voice',$('newVoice').value]];
- const details=fields.filter(x=>x[1].trim()).map(x=>x[0]+': '+x[1].trim()+'.').join('\\n');
- const prompt='Create a highly consistent character reference for "'+name+'". Full-body, standing neutral pose, entire character visible from head to feet, facing camera, centered composition, clean simple light background.\\n\\nCHARACTER DESIGN:\\n'+details+'\\n\\nCONSISTENCY RULES: Preserve the exact same head shape, facial features, body proportions, species traits, colors, clothing and accessories in every future scene. Do not redesign, replace, or randomly add details. Clear readable silhouette, detailed professional character design, high-quality cinematic visual, sharp focus.\\n\\nIf the character is a human or human-animal hybrid, make the anatomy intentional and believable. Keep the specified head and body combination exactly as described.';
+ const details=fields.filter(x=>x[1].trim()).map(x=>x[0]+': '+x[1].trim()+'.').join('\n');
+ const prompt='Create a highly consistent character reference for "'+name+'". Full-body, standing neutral pose, entire character visible from head to feet, facing camera, centered composition, clean simple light background.\n\nCHARACTER DESIGN:\n'+details+'\n\nCONSISTENCY RULES: Preserve the exact same head shape, facial features, body proportions, species traits, colors, clothing and accessories in every future scene. Do not redesign, replace, or randomly add details. Clear readable silhouette, detailed professional character design, high-quality cinematic visual, sharp focus.\n\nIf the character is a human or human-animal hybrid, make the anatomy intentional and believable. Keep the specified head and body combination exactly as described.';
  $('characterPromptOutput').value=prompt;
  return prompt;
 }
@@ -185,11 +185,11 @@ $('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newD
 
 function makePrompt(i,n,idea,chars,story){
  const dur=$('duration').value,ratio=$('ratio').value,style=$('style').value;
- const selected=chars.length?chars.map(c=>c.name+' ['+c.id+'] ('+categoryName(c.category||'hewan')+'): '+c.description+' Personality: '+(c.personality||'')+'. Voice: '+(c.voice||'')+'.').join('\\n'):(story.character_bible||[]).map(c=>c.name+' ['+c.id+']: '+c.visual_description+' Personality: '+(c.personality||'')+'. Voice: '+(c.voice||'')+'.').join('\\n');
+ const selected=chars.length?chars.map(c=>c.name+' ['+c.id+'] ('+categoryName(c.category||'hewan')+'): '+c.description+' Personality: '+(c.personality||'')+'. Voice: '+(c.voice||'')+'.').join('\n'):(story.character_bible||[]).map(c=>c.name+' ['+c.id+']: '+c.visual_description+' Personality: '+(c.personality||'')+'. Voice: '+(c.voice||'')+'.').join('\n');
  const s=story.scenes[i];
- const dialogue=(s.dialogue||[]).map(d=>d.speaker+': "'+d.line+'"').join('\\n')||'No spoken dialogue; communicate through expressive acting.';
+ const dialogue=(s.dialogue||[]).map(d=>d.speaker+': "'+d.line+'"').join('\n')||'No spoken dialogue; communicate through expressive acting.';
  const continuity=i===0?'OPENING CONTINUITY: Establish the location, exact character positions, screen direction, wardrobe, props, lighting direction and time of day.':'CONTINUITY LOCK: Continue directly from the exact final state of Scene '+i+'. The previous ending state is: '+(story.scenes[i-1].ending_frame||'Preserve all character and prop positions from the previous scene.')+'. Do not reset positions, change wardrobe, move props without showing the movement, reverse screen direction, or jump location.';
- return 'SCENE '+(i+1)+'/'+n+' — '+dur+' SECONDS\\n\\nVISUAL STYLE: '+style+'. Match the selected medium exactly: photorealistic live action means real human appearance, natural skin texture and anatomy, not animation or toy-like CGI; animals retain real species anatomy; object characters retain exact object shape and material with only specified anthropomorphic features. Cinematic composition.\\nASPECT RATIO: '+ratio+'.\\nSTORY PREMISE: '+(story.premise||idea)+'\\nSCENE PURPOSE: '+(s.title||'Scene '+(i+1))+'\\nSCENE BEAT: '+(s.beat||'')+'\\nCHARACTER DESIGN LOCK:\\n'+selected+'\\nACTION: '+(s.action||'')+'\\nDIALOGUE (INDONESIAN):\\n'+dialogue+'\\nCAMERA: '+(s.camera||'Smooth controlled cinematic camera movement; keep the main action visible.')+'\\nLIGHTING: '+(s.lighting||'Consistent soft motivated lighting, natural shadows.')+'\\nAUDIO: '+(s.audio||'Clear Indonesian character voices, synchronized sound effects, subtle ambience; dialogue must remain audible.')+'\\n'+continuity+'\\nENDING FRAME: '+(s.ending_frame||'End on a stable, clearly composed frame that can be used as the exact visual reference for the next scene.')+'\\nNEGATIVE: no character redesign, no extra limbs, no duplicate characters, no morphing, no flicker, no disappearing or duplicated props, no random text, no subtitles unless requested, no abrupt location changes.';
+ return 'SCENE '+(i+1)+'/'+n+' — '+dur+' SECONDS\n\nVISUAL STYLE: '+style+'. Match the selected medium exactly: photorealistic live action means real human appearance, natural skin texture and anatomy, not animation or toy-like CGI; animals retain real species anatomy; object characters retain exact object shape and material with only specified anthropomorphic features. Cinematic composition.\nASPECT RATIO: '+ratio+'.\nSTORY PREMISE: '+(story.premise||idea)+'\nSCENE PURPOSE: '+(s.title||'Scene '+(i+1))+'\nSCENE BEAT: '+(s.beat||'')+'\nCHARACTER DESIGN LOCK:\n'+selected+'\nACTION: '+(s.action||'')+'\nDIALOGUE (INDONESIAN):\n'+dialogue+'\nCAMERA: '+(s.camera||'Smooth controlled cinematic camera movement; keep the main action visible.')+'\nLIGHTING: '+(s.lighting||'Consistent soft motivated lighting, natural shadows.')+'\nAUDIO: '+(s.audio||'Clear Indonesian character voices, synchronized sound effects, subtle ambience; dialogue must remain audible.')+'\n'+continuity+'\nENDING FRAME: '+(s.ending_frame||'End on a stable, clearly composed frame that can be used as the exact visual reference for the next scene.')+'\nNEGATIVE: no character redesign, no extra limbs, no duplicate characters, no morphing, no flicker, no disappearing or duplicated props, no random text, no subtitles unless requested, no abrupt location changes.';
 }
 async function generate(){
  const idea=$('idea').value.trim(),mode=$('generationMode').value,provider=$('aiProvider').value,model=$('aiModel').value;
@@ -219,7 +219,7 @@ async function generate(){
    'User video style: '+$('style').value+'. Aspect ratio: '+$('ratio').value+'. Dialog mode: '+lang+'.',
    'Selected character library (must preserve exact identity): '+JSON.stringify(characterInfo),
    'USER STORY IDEA: '+idea
-  ].join('\\n\\n');
+  ].join('\n\n');
   let response,payload,raw='';
   if(provider==='openai'){
    response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},body:JSON.stringify({model,input:requestText,text:{format:{type:'json_object'}}})});
@@ -237,7 +237,7 @@ async function generate(){
   if(!Array.isArray(story.scenes)||story.scenes.length!==n)throw new Error('AI belum menghasilkan jumlah scene yang tepat. Silakan generate ulang.');
   current={id:Date.now(),created:new Date().toLocaleString('id-ID'),idea,style:$('style').value,duration:$('duration').value,ratio:$('ratio').value,characters:chars.map(c=>({...c})),characterBible:story.character_bible||[],premise:story.premise||idea,scenes:story.scenes.map((s,i)=>makePrompt(i,n,idea,chars,story))};
   renderResult();
- }catch(err){alert('Gagal membuat cerita dengan AI: '+err.message+'\\nPeriksa API Key '+(provider==='openai'?'OpenAI':'Gemini')+', koneksi internet, kuota, dan model yang dipilih.')}
+ }catch(err){alert('Gagal membuat cerita dengan AI: '+err.message+'\nPeriksa API Key '+(provider==='openai'?'OpenAI':'Gemini')+', koneksi internet, kuota, dan model yang dipilih.')}
  finally{btn.disabled=false;btn.textContent='✦ GENERATE OTOMATIS'}
 }
 function buildOfflineStory(idea,chars,n,lang){
