@@ -153,6 +153,6 @@ function renderHistory(){$('historyCount').textContent=history.length+' tersimpa
 $('exportHistory').onclick=()=>download(JSON.stringify({version:1,history,characters:custom},null,2),'video-prompt-studio-backup.json','application/json');
 $('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(Array.isArray(d.history))history=[...d.history,...history].slice(0,100);if(Array.isArray(d.characters))custom=[...custom,...d.characters];saveHistory();persistChars();renderChars();alert('Impor selesai.')}catch{alert('File JSON tidak valid.')}e.target.value=''};
 $('clearHistory').onclick=()=>{if(confirm('Hapus semua riwayat prompt pada perangkat ini?')){history=[];saveHistory()}};
-if(sessionStorage.getItem('vps_gemini_key'))$('aiKey').value=sessionStorage.getItem('vps_gemini_key');$('aiKey').addEventListener('input',()=>sessionStorage.setItem('vps_gemini_key',$('aiKey').value.trim()));
+try{const savedGeminiKey=localStorage.getItem('vps_gemini_key');if(savedGeminiKey)$('aiKey').value=savedGeminiKey}catch(e){console.warn('Penyimpanan API Key tidak tersedia di browser ini.',e)}$('aiKey').addEventListener('input',()=>{try{const key=$('aiKey').value.trim();if(key)localStorage.setItem('vps_gemini_key',key);else localStorage.removeItem('vps_gemini_key')}catch(e){console.warn('Gagal menyimpan API Key di browser.',e)}});
 renderChars();renderHistory();
 </script></body></html>
