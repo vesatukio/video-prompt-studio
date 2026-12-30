@@ -140,7 +140,9 @@ const presets=[
 ['CHR-OBJECT-028','Kardus','Kotak kardus cokelat dengan mata besar, tangan dari lipatan karton.','Polos, kreatif','Suara kertas berderit']].map(x=>({id:x[0],name:x[1],description:x[2],personality:x[3],voice:x[4],category:(x[0].startsWith('CHR-HUMAN-')||['CHR-MIMI-004','CHR-BIMO-005','CHR-GURU-011','CHR-TUKANG-012','CHR-NENEK-013','CHR-DOKTER-014','CHR-POLISI-015','CHR-KOKI-016'].includes(x[0]))?'manusia':(x[0].startsWith('CHR-OBJECT-')||['CHR-ROBO-007'].includes(x[0]))?'benda':'hewan',selected:['CHR-OYEN-001','CHR-PANDA-002','CHR-DUCK-003'].includes(x[0]),builtIn:true}));
 let custom=[],history=[],current=null;
 try{custom=JSON.parse(localStorage.getItem('vps_chars')||'[]')}catch(e){custom=[]}
-try{history=JSON.parse(localStorage.getItem('vps_history')||'[]')}catch(e){history=[]}\nlet activeCategory='semua';\ncustom=custom.map(c=>({...c,category:c.category||'hewan'}));
+try{history=JSON.parse(localStorage.getItem('vps_history')||'[]')}catch(e){history=[]}
+let activeCategory='semua';
+custom=custom.map(c=>({...c,category:c.category||'hewan'}));
 function allChars(){return [...presets,...custom]}
 function persistChars(){localStorage.setItem('vps_chars',JSON.stringify(custom))}
 function categoryName(cat){return cat==='manusia'?'Manusia':cat==='benda'?'Benda / objek':'Hewan'}
