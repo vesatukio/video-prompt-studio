@@ -68,11 +68,26 @@ The new action must clearly continue the previous scene and lead to a new story 
 <p class="category-help">Pilih kategori untuk menampilkan karakter. Ketuk kartu atau centang kotak untuk memilih tokoh.</p>
 
 <div id="characters" class="character-grid"><div class="empty">Memuat koleksi karakter…</div></div>
-<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">＋ Tambah karakter sendiri</summary>
-<div class="grid" style="margin-top:10px"><div><label for="newCategory">Kategori karakter</label><select id="newCategory"><option value="manusia">Manusia</option><option value="hewan" selected>Hewan</option><option value="benda">Benda / objek hidup</option></select></div><div><label for="newName">Nama karakter</label><input id="newName" placeholder="Contoh: Raka, Si Belang, Lampu Pintar"></div><div><label for="newId">ID karakter (boleh kosong)</label><input id="newId" placeholder="Dibuat otomatis"></div></div>
-<label for="newDesc">Deskripsi visual tetap</label><textarea id="newDesc" placeholder="Manusia: wajah, usia, rambut, tinggi, pakaian. Hewan: spesies, warna/pola bulu, bentuk tubuh. Benda: bentuk, ukuran, bahan, warna, bagian bergerak."></textarea>
-<div class="grid"><div><label for="newPersonality">Kepribadian / sifat</label><input id="newPersonality" placeholder="Ceria, pemalu, usil, cerdas..."></div><div><label for="newVoice">Ciri suara</label><input id="newVoice" placeholder="Lembut, berat, cempreng, suara robot..."></div></div>
-<div class="actions"><button class="primary" type="button" id="addChar">Simpan karakter</button></div>
+<details style="margin-top:14px" id="characterBuilder"><summary style="cursor:pointer;font-weight:700">＋ Buat karakter bebas</summary>
+<p class="muted">Rancang karakter dari awal. Bisa manusia realistis, hewan, gabungan manusia-hewan, atau benda hidup.</p>
+<div class="grid">
+<div><label for="newCategory">Kategori penyimpanan</label><select id="newCategory"><option value="manusia">Manusia</option><option value="hewan">Hewan</option><option value="benda">Benda</option></select></div>
+<div><label for="newName">Nama karakter</label><input id="newName" placeholder="Contoh: Tigro, Raka, Robot Bimo"></div>
+<div><label for="newId">ID karakter (boleh kosong)</label><input id="newId" placeholder="Dibuat otomatis"></div>
+<div><label for="formType">Bentuk karakter</label><select id="formType"><option>Manusia biasa</option><option>Hewan biasa</option><option>Manusia berkepala hewan</option><option>Hewan bertubuh manusia</option><option>Manusia-hewan campuran</option><option>Benda hidup bertubuh manusia</option><option>Bentuk bebas / gabungan</option></select></div>
+<div><label for="headType">Kepala / jenis wajah</label><input id="headType" placeholder="Contoh: kepala harimau, wajah manusia realistis"></div>
+<div><label for="bodyType">Bentuk tubuh</label><input id="bodyType" placeholder="Contoh: tubuh manusia dewasa, tubuh ayam mungil"></div>
+<div><label for="faceDetails">Detail wajah dan ciri khas</label><input id="faceDetails" placeholder="Mata, hidung, mulut, telinga, bulu, kulit..."></div>
+<div><label for="outfitDetails">Pakaian</label><input id="outfitDetails" placeholder="Kaus merah, celana hitam, sepatu..."></div>
+<div><label for="colorDetails">Warna dan pola</label><input id="colorDetails" placeholder="Oranye belang hitam, kulit sawo matang..."></div>
+<div><label for="accessoryDetails">Aksesori</label><input id="accessoryDetails" placeholder="Kalung, topi, tas, jam tangan..."></div>
+<div><label for="newPersonality">Kepribadian / sifat</label><input id="newPersonality" placeholder="Ceria, pemalu, usil, pemberani..."></div>
+<div><label for="newVoice">Ciri suara</label><input id="newVoice" placeholder="Suara pria dewasa, lembut, berat..."></div>
+</div>
+<label for="newDesc">Detail tambahan / deskripsi tetap</label><textarea id="newDesc" placeholder="Tambahkan tinggi badan, usia, bahan, tekstur, gerakan khas, atau detail lain."></textarea>
+<div class="actions"><button class="primary" type="button" id="generateCharacterPrompt">✨ Generate Prompt Karakter</button></div>
+<label for="characterPromptOutput">Prompt karakter siap pakai (bahasa Inggris)</label><textarea id="characterPromptOutput" rows="9" readonly placeholder="Tekan Generate Prompt Karakter untuk membuat prompt..."></textarea>
+<div class="actions"><button class="ghost" type="button" id="copyCharacterPrompt">Salin prompt</button><button class="primary" type="button" id="addChar">Simpan karakter</button></div>
 </details></section>
 
 <section class="panel hidden" id="resultPanel">
@@ -156,7 +171,17 @@ function renderChars(){
  host.querySelectorAll('[data-del]').forEach(btn=>btn.onclick=e=>{e.preventDefault();e.stopPropagation();custom=custom.filter(x=>x.id!==btn.dataset.del);persistChars();renderChars()});
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newDesc').value.trim();if(!name||!description){alert('Isi nama dan deskripsi karakter.');return}const category=$('newCategory').value,newId=$('newId').value.trim()||'CHR-CUSTOM-'+Date.now();if(getAllCharacters().some(x=>x.id===newId)){alert('ID karakter sudah digunakan. Gunakan ID lain.');return}custom.push({id:newId,name,description,category,personality:$('newPersonality').value,voice:$('newVoice').value,selected:true,builtIn:false,version:1});persistChars();activeCategory=category;renderChars();['newName','newId','newDesc','newPersonality','newVoice'].forEach(id=>$(id).value='')};
+function buildCharacterPrompt(){
+ const name=$('newName').value.trim()||'Original Character';
+ const fields=[['Character form',$('formType').value],['Head / face',$('headType').value],['Body',$('bodyType').value],['Facial features',$('faceDetails').value],['Clothing',$('outfitDetails').value],['Colors and patterns',$('colorDetails').value],['Accessories',$('accessoryDetails').value],['Additional visual details',$('newDesc').value],['Personality',$('newPersonality').value],['Voice',$('newVoice').value]];
+ const details=fields.filter(x=>x[1].trim()).map(x=>x[0]+': '+x[1].trim()+'.').join('\\n');
+ const prompt='Create a highly consistent character reference for "'+name+'". Full-body, standing neutral pose, entire character visible from head to feet, facing camera, centered composition, clean simple light background.\\n\\nCHARACTER DESIGN:\\n'+details+'\\n\\nCONSISTENCY RULES: Preserve the exact same head shape, facial features, body proportions, species traits, colors, clothing and accessories in every future scene. Do not redesign, replace, or randomly add details. Clear readable silhouette, detailed professional character design, high-quality cinematic visual, sharp focus.\\n\\nIf the character is a human or human-animal hybrid, make the anatomy intentional and believable. Keep the specified head and body combination exactly as described.';
+ $('characterPromptOutput').value=prompt;
+ return prompt;
+}
+$('generateCharacterPrompt').onclick=()=>{buildCharacterPrompt();};
+$('copyCharacterPrompt').onclick=()=>{const p=$('characterPromptOutput').value||buildCharacterPrompt();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(()=>alert('Prompt karakter disalin.')).catch(()=>alert('Silakan salin prompt dari kotak teks.'))}else{$('characterPromptOutput').select();document.execCommand('copy');alert('Prompt karakter disalin.')}};
+$('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newDesc').value.trim();const generated=buildCharacterPrompt();const category=$('newCategory').value,newId=$('newId').value.trim()||'CHR-CUSTOM-'+Date.now();if(!name){alert('Isi nama karakter terlebih dahulu.');return}if(getAllCharacters().some(x=>x.id===newId)){alert('ID karakter sudah digunakan. Gunakan ID lain.');return}const visual=[['Bentuk', $('formType').value],['Kepala', $('headType').value],['Tubuh', $('bodyType').value],['Wajah', $('faceDetails').value],['Pakaian', $('outfitDetails').value],['Warna/pola', $('colorDetails').value],['Aksesori', $('accessoryDetails').value],['Detail tambahan',description]].filter(x=>x[1].trim()).map(x=>x[0]+': '+x[1].trim()).join('. ');if(!visual){alert('Isi minimal satu detail bentuk karakter.');return}custom.push({id:newId,name,description:visual,category,personality:$('newPersonality').value,voice:$('newVoice').value,selected:false,builtIn:false,version:1,prompt:generated});persistChars();activeCategory=category;renderChars();['newName','newId','newDesc','newPersonality','newVoice','headType','bodyType','faceDetails','outfitDetails','colorDetails','accessoryDetails','characterPromptOutput'].forEach(id=>$(id).value='');$('formType').selectedIndex=0;}
 
 function makePrompt(i,n,idea,chars,story){
  const dur=$('duration').value,ratio=$('ratio').value,style=$('style').value;
