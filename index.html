@@ -85,9 +85,12 @@ The new action must clearly continue the previous scene and lead to a new story 
 <div><label for="newVoice">Ciri suara</label><input id="newVoice" placeholder="Suara pria dewasa, lembut, berat..."></div>
 </div>
 <label for="newDesc">Detail tambahan / deskripsi tetap</label><textarea id="newDesc" placeholder="Tambahkan tinggi badan, usia, bahan, tekstur, gerakan khas, atau detail lain."></textarea>
-<div class="actions"><button class="primary" type="button" id="generateCharacterPrompt">✨ Generate Prompt Karakter</button></div>
-<label for="characterPromptOutput">Prompt karakter siap pakai (bahasa Inggris)</label><textarea id="characterPromptOutput" rows="9" readonly placeholder="Tekan Generate Prompt Karakter untuk membuat prompt..."></textarea>
-<div class="actions"><button class="ghost" type="button" id="copyCharacterPrompt">Salin prompt</button><button class="primary" type="button" id="addChar">Simpan karakter</button></div>
+<div class="actions"><button class="primary" type="button" id="generateCharacterPrompt">✨ Generate Prompt Gambar (Indonesia)</button></div>
+<label for="characterPromptIndonesian">Prompt gambar karakter — Bahasa Indonesia (bisa diedit)</label><textarea id="characterPromptIndonesian" rows="8" placeholder="Tekan Generate Prompt Gambar untuk menyusun prompt bahasa Indonesia..."></textarea>
+<div class="actions"><button class="primary" type="button" id="translateCharacterPrompt">🌐 Ubah ke Bahasa Inggris</button></div>
+<label for="characterPromptOutput">Hasil prompt gambar — Bahasa Inggris</label><textarea id="characterPromptOutput" rows="9" placeholder="Hasil terjemahan bahasa Inggris akan muncul di sini..."></textarea>
+<p class="notice">Alur: buat prompt Indonesia → edit sesuai keinginan → ubah ke Inggris. Terjemahan memakai layanan gratis melalui internet.</p>
+<div class="actions"><button class="ghost" type="button" id="copyCharacterPrompt">Salin prompt Inggris</button><button class="primary" type="button" id="addChar">Simpan karakter</button></div>
 </details></section>
 
 <section class="panel hidden" id="resultPanel">
@@ -172,16 +175,37 @@ function renderChars(){
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function buildCharacterPrompt(){
- const name=$('newName').value.trim()||'Original Character';
- const fields=[['Character form',$('formType').value],['Head / face',$('headType').value],['Body',$('bodyType').value],['Facial features',$('faceDetails').value],['Clothing',$('outfitDetails').value],['Colors and patterns',$('colorDetails').value],['Accessories',$('accessoryDetails').value],['Additional visual details',$('newDesc').value],['Personality',$('newPersonality').value],['Voice',$('newVoice').value]];
+ const name=$('newName').value.trim()||'Karakter Baru';
+ const fields=[['Bentuk karakter',$('formType').value],['Kepala / wajah',$('headType').value],['Bentuk tubuh',$('bodyType').value],['Detail wajah dan ciri khas',$('faceDetails').value],['Pakaian',$('outfitDetails').value],['Warna dan pola',$('colorDetails').value],['Aksesori',$('accessoryDetails').value],['Detail tambahan',$('newDesc').value],['Kepribadian',$('newPersonality').value],['Ciri suara',$('newVoice').value]];
  const details=fields.filter(x=>x[1].trim()).map(x=>x[0]+': '+x[1].trim()+'.').join('\n');
- const prompt='Create a highly consistent character reference for "'+name+'". Full-body, standing neutral pose, entire character visible from head to feet, facing camera, centered composition, clean simple light background.\n\nCHARACTER DESIGN:\n'+details+'\n\nCONSISTENCY RULES: Preserve the exact same head shape, facial features, body proportions, species traits, colors, clothing and accessories in every future scene. Do not redesign, replace, or randomly add details. Clear readable silhouette, detailed professional character design, high-quality cinematic visual, sharp focus.\n\nIf the character is a human or human-animal hybrid, make the anatomy intentional and believable. Keep the specified head and body combination exactly as described.';
- $('characterPromptOutput').value=prompt;
- return prompt;
+ const draft='Buat gambar referensi karakter bernama "'+name+'". Tampilkan seluruh tubuh dari kepala sampai kaki, berdiri dalam pose netral, menghadap kamera, berada di tengah gambar, dengan latar belakang polos terang.\n\nDESAIN KARAKTER:\n'+details+'\n\nATURAN KONSISTENSI: Pertahankan bentuk kepala, wajah, proporsi tubuh, ciri spesies, warna, pakaian, dan aksesori yang sama persis pada setiap gambar dan adegan berikutnya. Jangan mengubah desain atau menambahkan detail secara acak. Anatomi karakter gabungan manusia dan hewan harus terlihat jelas, menyatu, dan masuk akal sesuai deskripsi. Siluet mudah dikenali, detail tajam, kualitas sinematik profesional.';
+ $('characterPromptIndonesian').value=draft;
+ return draft;
 }
-$('generateCharacterPrompt').onclick=()=>{buildCharacterPrompt();};
-$('copyCharacterPrompt').onclick=()=>{const p=$('characterPromptOutput').value||buildCharacterPrompt();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(()=>alert('Prompt karakter disalin.')).catch(()=>alert('Silakan salin prompt dari kotak teks.'))}else{$('characterPromptOutput').select();document.execCommand('copy');alert('Prompt karakter disalin.')}};
-$('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newDesc').value.trim();const generated=buildCharacterPrompt();const category=$('newCategory').value,newId=$('newId').value.trim()||'CHR-CUSTOM-'+Date.now();if(!name){alert('Isi nama karakter terlebih dahulu.');return}if(getAllCharacters().some(x=>x.id===newId)){alert('ID karakter sudah digunakan. Gunakan ID lain.');return}const visual=[['Bentuk', $('formType').value],['Kepala', $('headType').value],['Tubuh', $('bodyType').value],['Wajah', $('faceDetails').value],['Pakaian', $('outfitDetails').value],['Warna/pola', $('colorDetails').value],['Aksesori', $('accessoryDetails').value],['Detail tambahan',description]].filter(x=>x[1].trim()).map(x=>x[0]+': '+x[1].trim()).join('. ');if(!visual){alert('Isi minimal satu detail bentuk karakter.');return}custom.push({id:newId,name,description:visual,category,personality:$('newPersonality').value,voice:$('newVoice').value,selected:false,builtIn:false,version:1,prompt:generated});persistChars();activeCategory=category;renderChars();['newName','newId','newDesc','newPersonality','newVoice','headType','bodyType','faceDetails','outfitDetails','colorDetails','accessoryDetails','characterPromptOutput'].forEach(id=>$(id).value='');$('formType').selectedIndex=0;}
+$('generateCharacterPrompt').onclick=()=>{buildCharacterPrompt();$('characterPromptIndonesian').focus();};
+$('translateCharacterPrompt').onclick=async()=>{
+ const source=$('characterPromptIndonesian').value.trim();
+ if(!source){alert('Buat prompt Indonesia terlebih dahulu.');return}
+ const btn=$('translateCharacterPrompt');btn.disabled=true;btn.textContent='Menerjemahkan...';
+ try{
+  const chunks=source.match(/[\s\S]{1,450}(?:\s|$)|[\s\S]{1,450}/g)||[source];
+  const translated=[];
+  for(const chunk of chunks){
+   const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(chunk)+'&langpair=id|en';
+   const response=await fetch(url);
+   if(!response.ok)throw new Error('Layanan terjemahan tidak merespons.');
+   const data=await response.json();
+   const result=data?.responseData?.translatedText;
+   if(!result)throw new Error('Terjemahan kosong. Coba lagi.');
+   translated.push(result);
+  }
+  $('characterPromptOutput').value=translated.join(' ');
+ }catch(err){alert('Terjemahan gagal. Periksa koneksi internet lalu coba lagi. Prompt Indonesia tetap tersimpan dan bisa diedit.\n'+err.message)}
+ finally{btn.disabled=false;btn.textContent='🌐 Ubah ke Bahasa Inggris'}
+};
+$('copyCharacterPrompt').onclick=()=>{const p=$('characterPromptOutput').value.trim();if(!p){alert('Buat dan terjemahkan prompt terlebih dahulu.');return}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(()=>alert('Prompt Inggris disalin.')).catch(()=>alert('Silakan salin dari kotak prompt Inggris.'))}else{$('characterPromptOutput').select();document.execCommand('copy');alert('Prompt Inggris disalin.')}};
+
+$('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newDesc').value.trim();const generated=$('characterPromptOutput').value.trim()||buildCharacterPrompt();const category=$('newCategory').value,newId=$('newId').value.trim()||'CHR-CUSTOM-'+Date.now();if(!name){alert('Isi nama karakter terlebih dahulu.');return}if(getAllCharacters().some(x=>x.id===newId)){alert('ID karakter sudah digunakan. Gunakan ID lain.');return}const visual=[['Bentuk', $('formType').value],['Kepala', $('headType').value],['Tubuh', $('bodyType').value],['Wajah', $('faceDetails').value],['Pakaian', $('outfitDetails').value],['Warna/pola', $('colorDetails').value],['Aksesori', $('accessoryDetails').value],['Detail tambahan',description]].filter(x=>x[1].trim()).map(x=>x[0]+': '+x[1].trim()).join('. ');if(!visual){alert('Isi minimal satu detail bentuk karakter.');return}custom.push({id:newId,name,description:visual,category,personality:$('newPersonality').value,voice:$('newVoice').value,selected:false,builtIn:false,version:1,prompt:generated});persistChars();activeCategory=category;renderChars();['newName','newId','newDesc','newPersonality','newVoice','headType','bodyType','faceDetails','outfitDetails','colorDetails','accessoryDetails','characterPromptOutput','characterPromptIndonesian'].forEach(id=>$(id).value='');$('formType').selectedIndex=0;}
 
 function makePrompt(i,n,idea,chars,story){
  const dur=$('duration').value,ratio=$('ratio').value,style=$('style').value;
