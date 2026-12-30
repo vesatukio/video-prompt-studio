@@ -97,7 +97,7 @@ $('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newD
 
 function makePrompt(i,n,idea,chars,story){
  const dur=$('duration').value,ratio=$('ratio').value,style=$('style').value;
- const selected=chars.length?chars.map(c=>c.name+' ['+c.id+']: '+c.description+' Personality: '+(c.personality||'')+'. Voice: '+(c.voice||'')+'.').join('\\n'):'AI-defined characters based on the story idea. Assign stable names and IDs, and describe each character precisely.';
+ const selected=chars.length?chars.map(c=>c.name+' ['+c.id+']: '+c.description+' Personality: '+(c.personality||'')+'. Voice: '+(c.voice||'')+'.').join('\\n'):(story.character_bible||[]).map(c=>c.name+' ['+c.id+']: '+c.visual_description+' Personality: '+(c.personality||'')+'. Voice: '+(c.voice||'')+'.').join('\\n');
  const s=story.scenes[i];
  const dialogue=(s.dialogue||[]).map(d=>d.speaker+': "'+d.line+'"').join('\\n')||'No spoken dialogue; communicate through expressive acting.';
  const continuity=i===0?'OPENING CONTINUITY: Establish the location, exact character positions, screen direction, wardrobe, props, lighting direction and time of day.':'CONTINUITY LOCK: Continue directly from the exact final state of Scene '+i+'. The previous ending state is: '+(story.scenes[i-1].ending_frame||'Preserve all character and prop positions from the previous scene.')+'. Do not reset positions, change wardrobe, move props without showing the movement, reverse screen direction, or jump location.';
