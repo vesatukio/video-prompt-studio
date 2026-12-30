@@ -143,11 +143,11 @@ try{custom=JSON.parse(localStorage.getItem('vps_chars')||'[]')}catch(e){custom=[
 try{history=JSON.parse(localStorage.getItem('vps_history')||'[]')}catch(e){history=[]}
 let activeCategory='semua';
 custom=custom.map(c=>({...c,category:c.category||'hewan'}));
-function allChars(){return [...presets,...custom]}
+function getAllCharacters(){return [...presets,...custom]}
 function persistChars(){localStorage.setItem('vps_chars',JSON.stringify(custom))}
 function categoryName(cat){return cat==='manusia'?'Manusia':cat==='benda'?'Benda / objek':'Hewan'}
 function renderChars(){
- const all=allChars(),arr=activeCategory==='semua'?all:all.filter(ch=>ch.category===activeCategory),host=$('characters');
+ const all=getAllCharacters(),arr=activeCategory==='semua'?all:all.filter(ch=>ch.category===activeCategory),host=$('characters');
  host.innerHTML=arr.length?arr.map(ch=>'<div class="char-card '+(ch.selected?'selected':'')+'" data-card="'+esc(ch.id)+'"><div class="char-head"><input type="checkbox" aria-label="Pilih '+esc(ch.name)+'" data-id="'+esc(ch.id)+'" '+(ch.selected?'checked':'')+'><div><span class="char-name">'+esc(ch.name)+'</span><small class="char-id">'+esc(ch.id)+'</small></div></div><span class="category-label">'+categoryName(ch.category||'hewan')+'</span><p>'+esc(ch.description)+'</p><small>'+esc(ch.personality||'')+' · '+esc(ch.voice||'')+'</small>'+(ch.builtIn?'':'<div class="actions"><button type="button" class="danger" data-del="'+esc(ch.id)+'">Hapus karakter</button></div>')+'</div>').join(''):'<div class="empty">Belum ada karakter dalam kategori ini. Tambahkan karakter sendiri.</div>';
  $('selectedCount').textContent=all.filter(ch=>ch.selected).length+' dipilih';
  document.querySelectorAll('#categoryTabs [data-category]').forEach(btn=>{btn.classList.toggle('active',btn.dataset.category===activeCategory);btn.onclick=()=>{activeCategory=btn.dataset.category;renderChars()}});
@@ -156,9 +156,9 @@ function renderChars(){
  host.querySelectorAll('[data-del]').forEach(btn=>btn.onclick=e=>{e.preventDefault();e.stopPropagation();custom=custom.filter(x=>x.id!==btn.dataset.del);persistChars();renderChars()});
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('allChars').onclick=()=>{allChars().filter(c=>activeCategory==='semua'||c.category===activeCategory).forEach(c=>c.selected=true);persistChars();renderChars()};
-$('noChars').onclick=()=>{allChars().filter(c=>activeCategory==='semua'||c.category===activeCategory).forEach(c=>c.selected=false);persistChars();renderChars()};
-$('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newDesc').value.trim();if(!name||!description){alert('Isi nama dan deskripsi karakter.');return}const category=$('newCategory').value,newId=$('newId').value.trim()||'CHR-CUSTOM-'+Date.now();if(allChars().some(x=>x.id===newId)){alert('ID karakter sudah digunakan. Gunakan ID lain.');return}custom.push({id:newId,name,description,category,personality:$('newPersonality').value,voice:$('newVoice').value,selected:true,builtIn:false,version:1});persistChars();activeCategory=category;renderChars();['newName','newId','newDesc','newPersonality','newVoice'].forEach(id=>$(id).value='')};
+$('allChars').onclick=()=>{getAllCharacters().filter(c=>activeCategory==='semua'||c.category===activeCategory).forEach(c=>c.selected=true);persistChars();renderChars()};
+$('noChars').onclick=()=>{getAllCharacters().filter(c=>activeCategory==='semua'||c.category===activeCategory).forEach(c=>c.selected=false);persistChars();renderChars()};
+$('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newDesc').value.trim();if(!name||!description){alert('Isi nama dan deskripsi karakter.');return}const category=$('newCategory').value,newId=$('newId').value.trim()||'CHR-CUSTOM-'+Date.now();if(getAllCharacters().some(x=>x.id===newId)){alert('ID karakter sudah digunakan. Gunakan ID lain.');return}custom.push({id:newId,name,description,category,personality:$('newPersonality').value,voice:$('newVoice').value,selected:true,builtIn:false,version:1});persistChars();activeCategory=category;renderChars();['newName','newId','newDesc','newPersonality','newVoice'].forEach(id=>$(id).value='')};
 
 function makePrompt(i,n,idea,chars,story){
  const dur=$('duration').value,ratio=$('ratio').value,style=$('style').value;
@@ -173,7 +173,7 @@ async function generate(){
  const apiKey=(provider==='openai'?$('openaiKey'):$('aiKey')).value.trim();
  if(!idea){alert('Tulis ide cerita terlebih dahulu.');return}
  if(mode==='api'&&!apiKey){alert('Masukkan API Key '+(provider==='openai'?'OpenAI':'Gemini')+' terlebih dahulu.');(provider==='openai'?$('openaiKey'):$('aiKey')).focus();return}
- const chars=allChars().filter(c=>c.selected),n=+$('count').value,lang=$('language').value;
+ const chars=getAllCharacters().filter(c=>c.selected),n=+$('count').value,lang=$('language').value;
  const btn=$('generate');btn.disabled=true;btn.textContent='AI SEDANG MENYUSUN CERITA…';
  try{
   if(mode==='offline'){
@@ -230,7 +230,7 @@ function buildOfflineStory(idea,chars,n,lang){
  const bible=chars.length?chars.map(x=>({id:x.id,name:x.name,visual_description:x.description,personality:x.personality,voice:x.voice})):[{id:'CHR-MAIN-001',name:a,visual_description:'Keep face, age, body proportions, outfit and accessories identical in every scene.',personality:'Curious and expressive',voice:'Natural Indonesian voice'},{id:'CHR-FRIEND-002',name:b,visual_description:'Keep the supporting character appearance and outfit identical in every scene.',personality:'Friendly and helpful',voice:'Natural Indonesian voice'}];
  const scenes=Array.from({length:n},(_,i)=>{const t=steps[Math.min(i,steps.length-1)];return {title:t[0],beat:t[1],action:t[2]+' Specific story idea: '+idea,camera:'Cinematic medium shot and close-up, smooth motivated camera movement, keep the action visible.',lighting:'Soft consistent lighting, stable light direction and natural shadows.',audio:lang==='Tanpa dialog'?'No dialogue; use expressive acting and synchronized sound effects.':'Natural short Indonesian dialogue, clear voices, accurate lip sync and synchronized sound effects.',dialogue:lang==='Tanpa dialog'?[]:t[3].map(x=>({speaker:x[0],line:x[1]})),ending_frame:'Stable final composition. Preserve exact character positions, poses, props, wardrobe, lighting direction and screen direction as the next scene opening.'}});return {premise:idea,character_bible:bible,scenes};
 }
-function chatGPTInstruction(){const idea=$('idea').value.trim();if(!idea){alert('Tulis ide cerita terlebih dahulu.');return ''}return 'Kembangkan ide ini menjadi '+$('count').value+' adegan, masing-masing '+$('duration').value+' detik, untuk Google Flow. Setiap adegan punya kejadian berbeda dan alur sebab-akibat. Kunci desain karakter, pakaian, aksesori, suara, posisi, properti, lokasi, cahaya, dan arah gerak antaradegan. Arahan teknis bahasa Inggris, dialog bahasa Indonesia. Tiap adegan sertakan beat, aksi, dialog, kamera, lighting, audio, ending frame. Gaya: '+$('style').value+'. Rasio: '+$('ratio').value+'. Karakter: '+JSON.stringify(allChars().filter(x=>x.selected).map(x=>({id:x.id,name:x.name,category:x.category,description:x.description,personality:x.personality,voice:x.voice})))+'. IDE CERITA: '+idea}
+function chatGPTInstruction(){const idea=$('idea').value.trim();if(!idea){alert('Tulis ide cerita terlebih dahulu.');return ''}return 'Kembangkan ide ini menjadi '+$('count').value+' adegan, masing-masing '+$('duration').value+' detik, untuk Google Flow. Setiap adegan punya kejadian berbeda dan alur sebab-akibat. Kunci desain karakter, pakaian, aksesori, suara, posisi, properti, lokasi, cahaya, dan arah gerak antaradegan. Arahan teknis bahasa Inggris, dialog bahasa Indonesia. Tiap adegan sertakan beat, aksi, dialog, kamera, lighting, audio, ending frame. Gaya: '+$('style').value+'. Rasio: '+$('ratio').value+'. Karakter: '+JSON.stringify(getAllCharacters().filter(x=>x.selected).map(x=>({id:x.id,name:x.name,category:x.category,description:x.description,personality:x.personality,voice:x.voice})))+'. IDE CERITA: '+idea}
 
 function renderResult(){if(!current)return;$('resultPanel').classList.remove('hidden');$('sceneCount').textContent=current.scenes.length+' adegan';$('scenes').innerHTML=current.scenes.map((s,i)=>'<article class="scene"><div class="row"><h3>Adegan '+(i+1)+'</h3><button data-copy="'+i+'">Salin</button></div><pre>'+esc(s)+'</pre></article>').join('');document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(current.scenes[+b.dataset.copy]))}
 function copy(t){navigator.clipboard?.writeText(t).then(()=>alert('Prompt disalin.')).catch(()=>alert('Gagal menyalin. Silakan pilih dan salin teks.'))}
