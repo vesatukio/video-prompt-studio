@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="Studio prompt video AI: ide cerita, karakter konsisten, adegan, dialog, dan riwayat prompt.">
+<title>Video Prompt Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--panel2:#1b2940;--line:#2b3a52;--txt:#eef4ff;--muted:#a9b7cc;--accent:#8bafff;--good:#75d6ad}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#111c2d 55%,#101827);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 16px 14px;max-width:1050px;margin:auto}h1{font-size:clamp(25px,5vw,36px);margin:0 0 5px}h2{font-size:19px;margin:0 0 12px}.sub,.muted{color:var(--muted)}main{max-width:1050px;margin:auto;padding:0 14px 60px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 10px 28px #0002}
+label{display:block;font-weight:650;margin:10px 0 6px}input,textarea,select{width:100%;background:#0d1727;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--txt);font:inherit}textarea{min-height:100px;resize:vertical}button{border:0;border-radius:11px;padding:11px 15px;background:var(--panel2);color:var(--txt);font:650 14px system-ui;cursor:pointer}button.primary{background:var(--accent);color:#091326}button.ghost{border:1px solid var(--line)}button.danger{color:#ffb3b3}button:active{transform:scale(.98)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 10px}.tabs button{white-space:nowrap}.tabs button.active{background:var(--accent);color:#091326}.character-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px}.char{border:1px solid var(--line);border-radius:12px;padding:11px;background:#0e1929}.char.selected{border-color:var(--accent);background:#1a2b45}.char strong{display:block}.char small{color:var(--muted)}.char input{width:auto;margin-right:7px}.scene{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:13px;background:#0d1727}.scene h3{margin:0 0 8px}.scene pre,.output{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#e2ebfa}.scene pre{margin:0}.pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:3px 8px;color:var(--muted);font-size:12px}.hidden{display:none!important}.notice{font-size:13px;color:var(--muted);margin-top:9px}.empty{padding:18px;text-align:center;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row h2{margin:0}@media(max-width:620px){.grid,.grid3{grid-template-columns:1fr 1fr}.panel{padding:13px}header{padding-top:17px}.actions button{flex:1}.char{font-size:14px}}@media(max-width:390px){.grid,.grid3{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="pill">STUDIO KREATOR VIDEO AI</div><h1>Video Prompt Studio</h1><div class="sub">Ubah satu ide menjadi rangkaian prompt video yang lebih terarah.</div></header>
+<main>
+<section class="panel">
+<h2>1. Ide cerita</h2>
+<label for="idea">Ceritakan ide video Anda</label><textarea id="idea" placeholder="Contoh: Oyen dan Panda berebut stop kontak, lalu Bebek datang memberi solusi lucu..."></textarea>
+<div class="grid3">
+<div><label for="style">Gaya visual</label><select id="style"><option>Premium 3D animation</option><option>Realistic cinematic</option><option>Miniature diorama</option><option>Anime</option><option>Clay animation</option><option>Product commercial</option></select></div>
+<div><label for="duration">Durasi tiap adegan</label><select id="duration"><option value="8">8 detik</option><option value="10">10 detik</option><option value="15">15 detik</option><option value="30">30 detik</option></select></div>
+<div><label for="ratio">Rasio video</label><select id="ratio"><option value="9:16">9:16 vertikal</option><option value="16:9">16:9 horizontal</option><option value="1:1">1:1 kotak</option></select></div>
+</div>
+<div class="grid">
+<div><label for="count">Jumlah adegan</label><select id="count"><option>1</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div><label for="language">Bahasa dialog</label><select id="language"><option>Indonesia</option><option>Tanpa dialog</option></select></div>
+</div>
+<div class="actions"><button class="primary" id="generate">✦ GENERATE OTOMATIS</button><button class="ghost" id="clear">Bersihkan</button></div>
+<div class="notice">Generator dasar ini menyusun prompt dari pola dan pilihan Anda. Untuk penalaran cerita/dialog yang benar-benar dinamis diperlukan sambungan model AI/API.</div>
+</section>
+
+<section class="panel">
+<div class="row"><h2>2. Character Studio</h2><span class="pill" id="selectedCount">0 dipilih</span></div>
+<p class="muted">Pilih karakter yang akan dipakai. Desain dan ID karakter disertakan dalam setiap adegan.</p>
+<div class="actions"><button class="ghost" id="allChars">Pilih semua</button><button class="ghost" id="noChars">Kosongkan pilihan</button></div>
+<div id="characters" class="character-grid"></div>
+<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:650">Tambah karakter sendiri</summary>
+<div class="grid"><div><label>Nama karakter</label><input id="newName" placeholder="Nama karakter"></div><div><label>ID karakter</label><input id="newId" placeholder="Otomatis jika kosong"></div></div>
+<label>Deskripsi visual tetap</label><textarea id="newDesc" placeholder="Bentuk tubuh, warna, wajah, pakaian, aksesori..."></textarea>
+<div class="grid"><div><label>Kepribadian</label><input id="newPersonality" placeholder="Ceria, pemalu, usil..."></div><div><label>Ciri suara</label><input id="newVoice" placeholder="Ceria, lembut, berat..."></div></div>
+<div class="actions"><button class="primary" id="addChar">Simpan karakter</button></div>
+</details>
+</section>
+
+<section class="panel hidden" id="resultPanel">
+<div class="row"><h2>3. Hasil prompt</h2><span class="pill" id="sceneCount"></span></div>
+<p class="notice">Salin prompt tiap adegan secara terpisah ke Flow atau generator video. Gunakan frame akhir adegan sebelumnya sebagai acuan visual adegan berikutnya.</p>
+<div class="actions"><button class="primary" id="copyAll">Salin semua prompt</button><button class="ghost" id="saveProject">Simpan ke riwayat</button><button class="ghost" id="downloadTxt">Unduh TXT</button></div>
+<div id="scenes"></div>
+</section>
+
+<section class="panel">
+<div class="row"><h2>4. Riwayat prompt</h2><span class="pill" id="historyCount">0 tersimpan</span></div>
+<p class="muted">Riwayat tersimpan di browser/perangkat ini. Ekspor JSON untuk cadangan atau pindah perangkat.</p>
+<div class="actions"><button class="ghost" id="exportHistory">Ekspor JSON</button><button class="ghost" id="importBtn">Impor JSON</button><button class="ghost danger" id="clearHistory">Hapus riwayat</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+<div id="history"></div>
+</section>
+<footer class="notice" style="text-align:center">Video Prompt Studio · versi awal · Data karakter dan riwayat disimpan lokal pada browser Anda.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const presets=[
+['CHR-OYEN-001','Oyen','Kucing oren gendut, bulu tabby oranye, mata besar ekspresif, kalung merah dengan lonceng emas.','Sok pintar, percaya diri','Suara kucing lucu, agak cempreng'],
+['CHR-PANDA-002','Panda','Panda bulat hitam-putih, mata besar polos, tubuh pendek dan lembut.','Polos, ceroboh, baik hati','Lembut dan lambat'],
+['CHR-DUCK-003','Bebek','Bebek kuning kecil, paruh oranye, tubuh mungil dan mata bulat.','Cerewet, spontan, lucu','Cempreng dan cepat'],
+['CHR-MIMI-004','Mimi','Anak perempuan usia 5 tahun, rambut dikuncir dua, gaun merah muda, wajah ceria.','Ramah, aktif, ingin tahu','Suara anak perempuan ceria'],
+['CHR-BIMO-005','Bimo','Anak laki-laki usia 5 tahun, rambut hitam pendek, pakaian biru, ekspresi polos.','Lugu, humoris, suka bertanya','Suara anak laki-laki ringan'],
+['CHR-KIKO-006','Kiko','Kelinci putih berbulu halus, telinga panjang, mata bulat.','Pemalu, lembut','Lembut dan pelan'],
+['CHR-ROBO-007','Robo','Robot kecil perak, mata LED biru, bentuk membulat dan ramah.','Penasaran, logis','Suara robot halus'],
+['CHR-CIKO-008','Ciko','Anak ayam jantan merah, jengger kecil, tubuh mungil.','Sok berani, percaya diri','Nyaring dan lantang'],
+['CHR-LALA-009','Lala','Anak kucing putih, mata biru, pita ungu di kepala.','Manja, ekspresif','Manis dan tinggi'],
+['CHR-TUTU-010','Tutu','Kura-kura hijau kecil, tempurung bermotif, mata bijak.','Bijak, sabar, lambat','Tenang dan berat'],
+['CHR-GURU-011','Bu Guru','Guru taman kanak-kanak ramah, berkacamata, pakaian rapi warna pastel.','Sabar, penyayang','Jelas dan hangat'],
+['CHR-TUKANG-012','Pak Tukang','Pria dewasa lucu memakai topi kerja dan sabuk perkakas.','Praktis, jenaka','Berat dan bersahabat'],
+['CHR-NENEK-013','Nenek','Nenek baik hati, rambut perak, kacamata, pakaian rumahan.','Penyayang, bijaksana','Lembut dan hangat'],
+['CHR-DOKTER-014','Dokter','Dokter anak ramah memakai jas putih dan stetoskop.','Tenang, peduli','Jelas dan menenangkan'],
+['CHR-POLISI-015','Polisi','Polisi miniatur ramah berseragam rapi.','Tegas tetapi baik','Tegas dan bersahabat'],
+['CHR-KOKI-016','Koki','Koki gendut lucu memakai topi tinggi dan celemek.','Bersemangat, ceroboh','Ceria dan ekspresif'],
+['CHR-PERI-017','Peri','Peri mungil dengan sayap berkilau dan pakaian warna pastel.','Ceria, ajaib','Lembut berkilau'],
+['CHR-MONSTER-018','Monster','Monster hijau kecil berbulu halus, bertanduk mungil, ekspresi menggemaskan.','Penakut tetapi baik','Serak lucu'],
+['CHR-KAMBING-019','Kambing','Anak kambing putih kecil, tanduk pendek, telinga lebar.','Usil, aktif','Cempreng'],
+['CHR-SAPI-020','Sapi','Anak sapi hitam-putih, tubuh bulat, mata lembut.','Polos, penyayang','Lembut dan pelan']
+].map(x=>({id:x[0],name:x[1],description:x[2],personality:x[3],voice:x[4],selected:['CHR-OYEN-001','CHR-PANDA-002','CHR-DUCK-003'].includes(x[0]),builtIn:true}));
+let custom=JSON.parse(localStorage.getItem('vps_chars')||'[]'),history=JSON.parse(localStorage.getItem('vps_history')||'[]'),current=null;
+function allChars(){return [...presets,...custom]}
+function persistChars(){localStorage.setItem('vps_chars',JSON.stringify(custom))}
+function renderChars(){let arr=allChars();$('characters').innerHTML=arr.map(c=>'<label class="char '+(c.selected?'selected':'')+'"><span><input type="checkbox" data-id="'+c.id+'" '+(c.selected?'checked':'')+'><strong style="display:inline">'+esc(c.name)+'</strong></span><small>'+esc(c.id)+'</small><p>'+esc(c.description)+'</p><small>'+esc(c.personality||'')+'</small>'+(c.builtIn?'':'<div class="actions"><button class="danger" data-del="'+c.id+'">Hapus</button></div>')+'</label>').join('');$('selectedCount').textContent=arr.filter(c=>c.selected).length+' dipilih';document.querySelectorAll('[data-id]').forEach(el=>el.onchange=()=>{let c=arr.find(x=>x.id===el.dataset.id);c.selected=el.checked;if(!c.builtIn)persistChars();renderChars()});document.querySelectorAll('[data-del]').forEach(el=>el.onclick=()=>{custom=custom.filter(x=>x.id!==el.dataset.del);persistChars();renderChars()})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('allChars').onclick=()=>{allChars().forEach(c=>c.selected=true);persistChars();renderChars()};
+$('noChars').onclick=()=>{allChars().forEach(c=>c.selected=false);persistChars();renderChars()};
+$('addChar').onclick=()=>{let name=$('newName').value.trim(),description=$('newDesc').value.trim();if(!name||!description){alert('Isi nama dan deskripsi karakter.');return}custom.push({id:$('newId').value.trim()||'CHR-CUSTOM-'+Date.now(),name,description,personality:$('newPersonality').value,voice:$('newVoice').value,selected:true,builtIn:false,version:1});persistChars();renderChars();['newName','newId','newDesc','newPersonality','newVoice'].forEach(id=>$(id).value='')};
+function splitIdea(idea,n){let bits=idea.split(/[,;.!?]+/).map(x=>x.trim()).filter(Boolean);let arr=[];for(let i=0;i<n;i++)arr.push(bits[i%Math.max(1,bits.length)]||idea);return arr}
+function makePrompt(i,n,idea,chars){let dur=$('duration').value,ratio=$('ratio').value,style=$('style').value,lang=$('language').value,beats=['establish the location and introduce the situation','show the characters reacting and beginning the main action','develop the funny or surprising moment','show the result and a clear emotional reaction','finish with a memorable visual payoff'][Math.min(i,4)];let beat=splitIdea(idea,n)[i];let characterText=chars.length?chars.map(c=>c.name+' ('+c.id+'): '+c.description+' Personality: '+c.personality+'. Voice: '+c.voice+'.').join('\n'):'No named character; keep the subjects described in the story visually consistent.';let dialogue=lang==='Tanpa dialog'?'No spoken dialogue. Use expressive acting and natural sound effects.':chars.length>=2?(i%2===0?chars[0].name+': "'+ (i===0?'Kita mulai sekarang!':'Lihat itu!')+'"\n'+chars[1].name+': "'+(i===0?'Wah, aku ikut!':'Waduh, bagaimana ini?')+'"':chars[1].name+': "Aku punya ide!"\n'+chars[0].name+': "Semoga berhasil!"'):'Use short, natural Indonesian dialogue that fits the action. Keep each line brief and clearly assign the speaker.';let continuity=i===0?'Opening scene. Establish the environment, character positions, props, wardrobe and screen direction.': 'CONTINUITY LOCK: Continue directly from the exact final frame of Scene '+i+'. Preserve identical character designs, proportions, clothing, accessories, props, location, lighting direction, time of day, and screen direction. Do not reset positions or introduce unexplained changes.';return 'SCENE '+(i+1)+'/'+n+' — '+dur+' SECONDS\n\nVISUAL STYLE: '+style+', polished high-quality animation, appealing composition, detailed materials, expressive readable faces.\nASPECT RATIO: '+ratio+'.\nSTORY IDEA: '+idea+'\nSCENE BEAT: '+beat+'. '+beats+'.\nCHARACTER DESIGN LOCK:\n'+characterText+'\nACTION: Show the beat as one clear, continuous, easy-to-follow action. Use natural body mechanics, clear eye-lines, readable gestures and stable props.\nDIALOGUE (INDONESIAN):\n'+dialogue+'\nCAMERA: cinematic medium shot to close-up as appropriate, smooth controlled movement, no random cuts, keep important action in frame.\nLIGHTING: soft motivated lighting, consistent direction, natural shadows, appealing color separation.\nAUDIO: clean character voices, subtle ambience, synchronized sound effects, dialogue clearly audible, no background music overpowering speech.\n'+continuity+'\nNEGATIVE: no character redesign, no extra limbs, no duplicate characters, no morphing, no flicker, no random text, no subtitles unless requested, no abrupt location changes.\nENDING FRAME: End on a stable, clearly composed frame that can be used as the visual reference for the next scene.'}
+function generate(){let idea=$('idea').value.trim();if(!idea){alert('Tulis ide cerita terlebih dahulu.');return}let chars=allChars().filter(c=>c.selected),n=+$('count').value;let scenes=Array.from({length:n},(_,i)=>makePrompt(i,n,idea,chars));current={id:Date.now(),created:new Date().toLocaleString('id-ID'),idea,style:$('style').value,duration:$('duration').value,ratio:$('ratio').value,characters:chars.map(c=>({...c})),scenes};renderResult()}
+function renderResult(){if(!current)return;$('resultPanel').classList.remove('hidden');$('sceneCount').textContent=current.scenes.length+' adegan';$('scenes').innerHTML=current.scenes.map((s,i)=>'<article class="scene"><div class="row"><h3>Adegan '+(i+1)+'</h3><button data-copy="'+i+'">Salin</button></div><pre>'+esc(s)+'</pre></article>').join('');document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(current.scenes[+b.dataset.copy]))}
+function copy(t){navigator.clipboard?.writeText(t).then(()=>alert('Prompt disalin.')).catch(()=>alert('Gagal menyalin. Silakan pilih dan salin teks.'))}
+$('generate').onclick=generate;$('clear').onclick=()=>{$('idea').value='';$('resultPanel').classList.add('hidden');current=null};
+$('copyAll').onclick=()=>copy(current?.scenes.join('\n\n'+'='.repeat(50)+'\n\n')||'');
+$('saveProject').onclick=()=>{if(!current)return;history.unshift({...current});history=history.slice(0,100);saveHistory();alert('Proyek tersimpan di riwayat perangkat ini.')};
+$('downloadTxt').onclick=()=>{if(!current)return;download(current.scenes.join('\n\n'+'='.repeat(50)+'\n\n'),'video-prompt.txt','text/plain')};
+function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function saveHistory(){localStorage.setItem('vps_history',JSON.stringify(history));renderHistory()}
+function renderHistory(){$('historyCount').textContent=history.length+' tersimpan';$('history').innerHTML=history.length?history.map((p,i)=>'<div class="scene"><div class="row"><strong>'+esc(p.idea.slice(0,90))+'</strong><span class="pill">'+esc(p.created)+'</span></div><div class="notice">'+p.scenes.length+' adegan · '+esc(p.style)+' · '+esc(p.ratio)+'</div><div class="actions"><button data-open="'+i+'">Buka</button><button data-hcopy="'+i+'">Salin</button><button class="danger" data-remove="'+i+'">Hapus</button></div></div>').join(''):'<div class="empty">Belum ada prompt tersimpan.</div>';document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{current=history[+b.dataset.open];$('idea').value=current.idea;renderResult();window.scrollTo({top:$('resultPanel').offsetTop,behavior:'smooth'})});document.querySelectorAll('[data-hcopy]').forEach(b=>b.onclick=()=>copy(history[+b.dataset.hcopy].scenes.join('\n\n')));document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{history.splice(+b.dataset.remove,1);saveHistory()})}
+$('exportHistory').onclick=()=>download(JSON.stringify({version:1,history,characters:custom},null,2),'video-prompt-studio-backup.json','application/json');
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(Array.isArray(d.history))history=[...d.history,...history].slice(0,100);if(Array.isArray(d.characters))custom=[...custom,...d.characters];saveHistory();persistChars();renderChars();alert('Impor selesai.')}catch{alert('File JSON tidak valid.')}e.target.value=''};
+$('clearHistory').onclick=()=>{if(confirm('Hapus semua riwayat prompt pada perangkat ini?')){history=[];saveHistory()}};
+renderChars();renderHistory();
+</script></body></html>
